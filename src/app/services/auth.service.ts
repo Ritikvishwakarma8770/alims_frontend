@@ -12,7 +12,7 @@ export class AuthService {
   private baseUrl = environment.apiUrl;
 
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   login(email: string, password: string): Observable<any> {
     const body = {
@@ -36,6 +36,6 @@ export class AuthService {
   }
 
   getUserRoles(): Observable<any> {
-    return this.http.get(`${this.baseUrl}/api/method/my_roles`, { withCredentials: true });
+    return this.http.get(`${this.baseUrl}/api/method/mahakaal.api.auth.get_logged_user_roles`, { withCredentials: true });
   }
 }

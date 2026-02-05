@@ -39,20 +39,19 @@ interface MaterialRequestData {
 export class MyMaterialRequestsComponent implements OnInit {
   // Signals for state
   user = signal<any>(null);
-  
+
   // Pagination Signals
   pageSize = signal(10);
   currentPage = signal(1);
-  
+
   // Sorting Signals
   sortColumn = signal('name');
   sortDirection = signal<'asc' | 'desc'>('desc');
 
   // Computed Filters
   private filters = computed(() => {
-    const u = this.user();
-    if (!u) return null;
-    return [['owner', '=', u.email || u.name]];
+    // Rely on backend User Permissions instead of explicit 'owner' filter
+    return [];
   });
 
   // Queries
@@ -73,7 +72,7 @@ export class MyMaterialRequestsComponent implements OnInit {
       if (!f) return { data: [] };
       return lastValueFrom(
         this.materialService.getMaterialRequests(
-          f, 
+          f,
           (this.currentPage() - 1) * this.pageSize(), // limitStart
           this.pageSize(),                            // limitPageLength
           `${this.sortColumn()} ${this.sortDirection()}` // orderBy
@@ -94,7 +93,7 @@ export class MyMaterialRequestsComponent implements OnInit {
     private authService: AuthService,
     private userService: UserService,
     private router: Router
-  ) {}
+  ) { }
 
   ngOnInit() {
     // Check if user has Dealer role
@@ -132,7 +131,7 @@ export class MyMaterialRequestsComponent implements OnInit {
           });
         } else {
           const currentUser = this.userService.getUser();
-           if (currentUser) this.user.set(currentUser);
+          if (currentUser) this.user.set(currentUser);
         }
       },
       error: (err) => {
@@ -172,7 +171,7 @@ export class MyMaterialRequestsComponent implements OnInit {
     this.dataQuery.refetch();
     this.countQuery.refetch();
   }
-  
+
   /**
    * Navigate to view mode for a material request
    */
@@ -209,7 +208,7 @@ export class MyMaterialRequestsComponent implements OnInit {
     if (page < 1 || page > this.totalPages) {
       return;
     }
-    
+
     this.currentPage.set(page);
   }
 

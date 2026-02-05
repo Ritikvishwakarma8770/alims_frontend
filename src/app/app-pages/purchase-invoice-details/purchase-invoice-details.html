@@ -1,0 +1,102 @@
+<div class="row">
+    <div class="col-12">
+        <!-- Loading State -->
+        <div *ngIf="loading()" class="text-center my-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+
+        <!-- Error State -->
+        <div *ngIf="error()" class="alert alert-danger">
+            Failed to load Purchase Invoice details.
+        </div>
+
+        <!-- Content -->
+        <div *ngIf="invoiceData(); let invoice">
+            <!-- Header -->
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap">
+                        <div>
+                            <h4 class="mb-1">Purchase Invoice: {{ invoice.name }}</h4>
+                            <div class="d-flex gap-2 align-items-center">
+                                <span class="badge" [ngClass]="{
+                        'bg-light-success text-success': invoice.status === 'Paid',
+                        'bg-light-warning text-warning': invoice.status === 'Partly Paid' || invoice.status === 'Unpaid',
+                        'bg-light-danger text-danger': invoice.status === 'Overdue' || invoice.status === 'Cancelled',
+                        'bg-light-primary text-primary': invoice.status === 'Draft'
+                    }">
+                                    {{ invoice.status }}
+                                </span>
+                                <span class="text-muted">{{ invoice.posting_date }}</span>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-2 mt-md-0">
+                            <button class="btn btn-outline-secondary" [routerLink]="['/purchase-invoices']">
+                                Back to List
+                            </button>
+                            <button *ngIf="canCreatePayment()" class="btn btn-primary" (click)="createPaymentEntry()"
+                                [disabled]="creatingPayment()">
+                                <span *ngIf="creatingPayment()" class="spinner-border spinner-border-sm me-1"
+                                    role="status" aria-hidden="true"></span>
+                                Create Payment Entry
+                            </button>
+                        </div>
+                    </div>
+                    <div *ngIf="paymentCreationError()" class="alert alert-danger mt-3 mb-0">
+                        {{ paymentCreationError() }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Details & Items -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-2">Supplier</h6>
+                            <p class="fw-bold mb-1">{{ invoice.supplier }}</p>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <h6 class="text-muted mb-2">Company</h6>
+                            <p class="fw-bold mb-1">{{ invoice.company }}</p>
+                            <p class="text-muted mb-0">Due Date: {{ invoice.due_date }}</p>
+                        </div>
+                    </div>
+
+                    <h5 class="mb-3">Items</h5>
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Item Code</th>
+                                    <th>Item Name</th>
+                                    <th class="text-end">Qty</th>
+                                    <th class="text-end">Rate</th>
+                                    <th class="text-end">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let item of invoice.items">
+                                    <td>{{ item.item_code }}</td>
+                                    <td>{{ item.item_name }}</td>
+                                    <td class="text-end">{{ item.qty }} {{ item.uom }}</td>
+                                    <td class="text-end">{{ item.rate | currency:'INR' }}</td>
+                                    <td class="text-end">{{ item.amount | currency:'INR' }}</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="4" class="text-end fw-bold">Grand Total</td>
+                                    <td class="text-end fw-bold">{{ invoice.grand_total | currency:'INR' }}</td>
+                                </tr>
+
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

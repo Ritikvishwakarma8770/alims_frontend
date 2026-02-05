@@ -8,13 +8,7 @@
           <div class="content">
             <div class="d-flex gap-2 align-items-center">
               <span class="wave">
-                <img
-                  id="main-logo"
-                  src="assets/images/Logo.svg"
-                  alt="logo-img"
-                  class="logo"
-                  style="height: 100px;"
-                />
+                <img id="main-logo" src="assets/images/Logo.svg" alt="logo-img" class="logo" style="height: 100px;" />
               </span>
               <h1 class="fw-bold mb-3 text-white">
                 Arms License Management Portal
@@ -49,39 +43,20 @@
 
               <!-- EMAIL -->
               <div class="mb-3">
-                <input
-                  type="email"
-                  class="form-control"
-                  placeholder="Enter Username"
-                  name="email"
-                  [(ngModel)]="email"
-                  required
-                  email
-                  #emailRef="ngModel"
-                />
+                <input type="text" class="form-control" placeholder="Enter Username" name="email" [(ngModel)]="email"
+                  required #emailRef="ngModel" />
 
                 <div class="text-danger mt-1" *ngIf="emailRef.invalid && emailRef.touched">
                   <small *ngIf="emailRef.errors?.['required']">
-                    Email is required
-                  </small>
-                  <small *ngIf="emailRef.errors?.['email']">
-                    Enter a valid email
+                    Username is required
                   </small>
                 </div>
               </div>
 
               <!-- PASSWORD -->
               <div class="mb-3">
-                <input
-                  type="password"
-                  class="form-control"
-                  placeholder="Enter Password"
-                  name="password"
-                  [(ngModel)]="password"
-                  required
-                  minlength="6"
-                  #passwordRef="ngModel"
-                />
+                <input type="password" class="form-control" placeholder="Enter Password" name="password"
+                  [(ngModel)]="password" required minlength="6" #passwordRef="ngModel" />
 
                 <div class="text-danger mt-1" *ngIf="passwordRef.invalid && passwordRef.touched">
                   <small *ngIf="passwordRef.errors?.['required']">
@@ -94,13 +69,8 @@
               </div>
 
               <!-- LOGIN BUTTON -->
-              <button
-                type="button"
-                class="btn btn-primary w-100 mb-3"
-                style="padding: 13px 0 !important;"
-                (click)="onLogin()"
-                [disabled]="loginForm.invalid || loading"
-              >
+              <button type="button" class="btn btn-primary w-100 mb-3" style="padding: 13px 0 !important;"
+                (click)="onLogin()" [disabled]="loginForm.invalid || loading">
                 {{ loading ? 'Signing in...' : 'Login' }}
               </button>
 

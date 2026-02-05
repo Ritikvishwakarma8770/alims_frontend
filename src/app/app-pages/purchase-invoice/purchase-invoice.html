@@ -1,0 +1,217 @@
+<div class="container-fluid">
+    <!-- PAGE TITLE -->
+    <div class="mb-3">
+        <h3 class="fw-bold">Purchase Invoices</h3>
+        <p class="text-muted mb-0">Manage and pay supplier invoices.</p>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="row g-4 mb-4">
+        <!-- TOTAL -->
+        <div class="col-xl-4 col-md-6">
+            <div class="summary-card bg-blue">
+                <div class="card-content">
+                    <div class="iconcircle">
+                        <i class="feather icon-clipboard feather1"></i>
+                    </div>
+                    <div class="text">
+                        <h2 class="text-white">{{ stats().total }}</h2>
+                        <p>Total Invoices</p>
+                    </div>
+                </div>
+                <i class="feather icon-pie-chart bg-icon"></i>
+            </div>
+        </div>
+
+        <!-- UNPAID -->
+        <div class="col-xl-4 col-md-6">
+            <div class="summary-card bg-orange">
+                <div class="card-content">
+                    <div class="iconcircle">
+                        <i class="feather icon-file-text feather2"></i>
+                    </div>
+                    <div class="text">
+                        <h2 class="text-black">{{ stats().unpaid }} <span class="text-black">Unpaid</span></h2>
+                        <p class="text-black">Pending Payment</p>
+                    </div>
+                </div>
+                <i class="feather icon-credit-card bg-icon"></i>
+            </div>
+        </div>
+
+        <!-- PAID -->
+        <div class="col-xl-4 col-md-6">
+            <div class="summary-card bg-green">
+                <div class="card-content">
+                    <div class="iconcircle">
+                        <i class="feather icon-check-circle feather3"></i>
+                    </div>
+                    <div class="text">
+                        <h2 class="text-black">{{ stats().paid }} <span class="text-black">Paid</span></h2>
+                        <p class="text-black">Fully Paid Invoices</p>
+                    </div>
+                </div>
+                <i class="feather icon-user-check bg-icon"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row g-4 mb-4">
+        <!-- By Status -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h6 class="text-uppercase fw-semibold text-muted mb-3">By Status</h6>
+                    <div class="d-flex align-items-center justify-content-center">
+                        <div *ngIf="isStatusChartLoaded()" style="width: 100%;">
+                            <apx-chart [series]="statusChartOptions.series" [chart]="statusChartOptions.chart"
+                                [labels]="statusChartOptions.labels" [colors]="statusChartOptions.colors"
+                                [legend]="statusChartOptions.legend" [dataLabels]="statusChartOptions.dataLabels"
+                                [responsive]="statusChartOptions.responsive" style="width: 100%;"></apx-chart>
+                        </div>
+                        <div *ngIf="!isStatusChartLoaded()" class="d-flex justify-content-center align-items-center"
+                            style="height: 250px;">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Trend -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h6 class="text-uppercase fw-semibold text-muted mb-3">Monthly Trend</h6>
+                    <div *ngIf="isTrendChartLoaded()" style="min-height: 265px;">
+                        <apx-chart [series]="trendChartOptions.series" [chart]="trendChartOptions.chart"
+                            [xaxis]="trendChartOptions.xaxis" [stroke]="trendChartOptions.stroke"
+                            [tooltip]="trendChartOptions.tooltip"
+                            [plotOptions]="trendChartOptions.plotOptions"></apx-chart>
+                    </div>
+                    <div *ngIf="!isTrendChartLoaded()" class="d-flex justify-content-center align-items-center"
+                        style="height: 250px;">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card">
+        <div class="card-body">
+            <div class="d-flex justify-content-between mb-3">
+                <h6 class="text-uppercase fw-semibold text-muted mb-3">Purchase Invoices</h6>
+                <div class="d-flex gap-2">
+                    <select class="form-select form-select-sm w-auto" [ngModel]="pageSize()"
+                        (ngModelChange)="pageSize.set($event)" (change)="onPageSizeChange()">
+                        <option [value]="10">10</option>
+                        <option [value]="20">20</option>
+                        <option [value]="50">50</option>
+                    </select>
+                    <button class="btn btn-sm btn-outline-primary" (click)="refreshList()">Refresh</button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th (click)="changeSort('name')" class="sortable">
+                                ID
+                                <span *ngIf="sortColumn() === 'name'">
+                                    {{ sortDirection() === 'asc' ? '▲' : '▼' }}
+                                </span>
+                            </th>
+                            <th (click)="changeSort('supplier')" class="sortable">
+                                Supplier
+                                <span *ngIf="sortColumn() === 'supplier'">
+                                    {{ sortDirection() === 'asc' ? '▲' : '▼' }}
+                                </span>
+                            </th>
+                            <th (click)="changeSort('posting_date')" class="sortable">
+                                Date
+                                <span *ngIf="sortColumn() === 'posting_date'">
+                                    {{ sortDirection() === 'asc' ? '▲' : '▼' }}
+                                </span>
+                            </th>
+                            <th (click)="changeSort('due_date')" class="sortable">
+                                Due Date
+                                <span *ngIf="sortColumn() === 'due_date'">
+                                    {{ sortDirection() === 'asc' ? '▲' : '▼' }}
+                                </span>
+                            </th>
+                            <th (click)="changeSort('status')" class="sortable">
+                                Status
+                                <span *ngIf="sortColumn() === 'status'">
+                                    {{ sortDirection() === 'asc' ? '▲' : '▼' }}
+                                </span>
+                            </th>
+                            <th (click)="changeSort('grand_total')" class="sortable">
+                                Total
+                                <span *ngIf="sortColumn() === 'grand_total'">
+                                    {{ sortDirection() === 'asc' ? '▲' : '▼' }}
+                                </span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngIf="loading()">
+                            <td colspan="7" class="text-center py-4">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr *ngFor="let invoice of invoices()" [hidden]="loading()">
+                            <td class="text-primary fw-semibold">
+                                <a [routerLink]="['/purchase-invoices', invoice.name]" class="text-decoration-none">
+                                    {{ invoice.name }}
+                                </a>
+                            </td>
+                            <td>{{ invoice.supplier }}</td>
+                            <td>{{ invoice.posting_date }}</td>
+                            <td>{{ invoice.due_date }}</td>
+                            <td>
+                                <span class="badge" [ngClass]="{
+                  'bg-success': invoice.status === 'Paid',
+                  'bg-warning text-black': invoice.status === 'Partly Paid' || invoice.status === 'Unpaid',
+                  'bg-danger': invoice.status === 'Overdue' || invoice.status === 'Cancelled',
+                  'bg-secondary': invoice.status === 'Draft'
+                }">
+                                    {{ invoice.status }}
+                                </span>
+                            </td>
+                            <td class="text-end">{{ invoice.grand_total | currency:'INR' }}</td>
+                        </tr>
+                        <tr *ngIf="!loading() && invoices().length === 0">
+                            <td colspan="7" class="text-center text-muted py-4">No Purchase Invoices found</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <nav *ngIf="totalRecords() > 0">
+                <ul class="pagination justify-content-end mb-0">
+                    <li class="page-item" [class.disabled]="currentPage() === 1">
+                        <a class="page-link" (click)="changePage(currentPage() - 1)">‹</a>
+                    </li>
+                    <li class="page-item" *ngFor="let p of [].constructor(totalPages); let i = index"
+                        [class.active]="currentPage() === i + 1">
+                        <a class="page-link" (click)="changePage(i + 1)">{{ i + 1 }}</a>
+                    </li>
+                    <li class="page-item" [class.disabled]="currentPage() === totalPages">
+                        <a class="page-link" (click)="changePage(currentPage() + 1)">›</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>

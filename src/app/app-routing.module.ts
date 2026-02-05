@@ -72,6 +72,30 @@ const routes: Routes = [
         path: 'profile',
         loadComponent: () => import('./app-pages/profile-page/profile-page').then((c) => c.ProfilePage)
       },
+      {
+        path: 'purchase-receipts',
+        loadComponent: () => import('./app-pages/purchase-receipt/purchase-receipt').then((c) => c.PurchaseReceiptComponent)
+      },
+      {
+        path: 'purchase-receipts/:id',
+        loadComponent: () => import('./app-pages/purchase-receipt-details/purchase-receipt-details').then((c) => c.PurchaseReceiptDetailsComponent)
+      },
+      {
+        path: 'purchase-invoices',
+        loadComponent: () => import('./app-pages/purchase-invoice/purchase-invoice').then((c) => c.PurchaseInvoiceComponent)
+      },
+      {
+        path: 'purchase-invoices/:id',
+        loadComponent: () => import('./app-pages/purchase-invoice-details/purchase-invoice-details').then((c) => c.PurchaseInvoiceDetailsComponent)
+      },
+      {
+        path: 'payment-entries',
+        loadComponent: () => import('./app-pages/payment-entry/payment-entry').then((c) => c.PaymentEntryComponent)
+      },
+      {
+        path: 'payment-entries/:id',
+        loadComponent: () => import('./app-pages/payment-entry-details/payment-entry-details').then((c) => c.PaymentEntryDetailsComponent)
+      },
 
       // {
       //   path: 'chart',
@@ -135,4 +159,4 @@ const routes: Routes = [
   imports: [RouterModule.forRoot(routes)],
   exports: [RouterModule]
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }

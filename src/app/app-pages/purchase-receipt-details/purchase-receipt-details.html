@@ -1,0 +1,100 @@
+<div class="row">
+    <div class="col-12">
+        <!-- Loading State -->
+        <div *ngIf="loading()" class="text-center my-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+
+        <!-- Error State -->
+        <div *ngIf="error()" class="alert alert-danger">
+            Failed to load Purchase Receipt details.
+        </div>
+
+        <!-- Content -->
+        <div *ngIf="receiptData(); let receipt">
+            <!-- Header -->
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap">
+                        <div>
+                            <h4 class="mb-1">Purchase Receipt: {{ receipt.name }}</h4>
+                            <div class="d-flex gap-2 align-items-center">
+                                <span class="badge" [ngClass]="{
+                      'bg-light-success text-success': receipt.status === 'Completed' || receipt.status === 'Submitted',
+                      'bg-light-warning text-warning': receipt.status === 'Draft' || receipt.status === 'To Bill',
+                      'bg-light-danger text-danger': receipt.status === 'Cancelled'
+                    }">
+                                    {{ receipt.status }}
+                                </span>
+                                <span class="text-muted">{{ receipt.posting_date }}</span>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-2 mt-md-0">
+                            <button class="btn btn-outline-secondary" [routerLink]="['/purchase-receipts']">
+                                Back to List
+                            </button>
+                            <button *ngIf="canCreateInvoice()" class="btn btn-primary" (click)="createInvoice()"
+                                [disabled]="creatingInvoice()">
+                                <span *ngIf="creatingInvoice()" class="spinner-border spinner-border-sm me-1"
+                                    role="status" aria-hidden="true"></span>
+                                Create Purchase Invoice
+                            </button>
+                        </div>
+                    </div>
+                    <div *ngIf="invoiceCreationError()" class="alert alert-danger mt-3 mb-0">
+                        {{ invoiceCreationError() }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Details & Items -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-2">Supplier</h6>
+                            <p class="fw-bold mb-1">{{ receipt.supplier }}</p>
+                            <!-- Add address if available -->
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <h6 class="text-muted mb-2">Company</h6>
+                            <p class="fw-bold mb-1">{{ receipt.company }}</p>
+                        </div>
+                    </div>
+
+                    <h5 class="mb-3">Items</h5>
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Item Code</th>
+                                    <th>Item Name</th>
+                                    <th class="text-end">Qty</th>
+                                    <th class="text-end">Rate</th>
+                                    <th class="text-end">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let item of receipt.items">
+                                    <td>{{ item.item_code }}</td>
+                                    <td>{{ item.item_name }}</td>
+                                    <td class="text-end">{{ item.qty }} {{ item.uom }}</td>
+                                    <td class="text-end">{{ item.rate | currency:'INR' }}</td>
+                                    <td class="text-end">{{ item.amount | currency:'INR' }}</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="4" class="text-end fw-bold">Grand Total</td>
+                                    <td class="text-end fw-bold">{{ receipt.grand_total | currency:'INR' }}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

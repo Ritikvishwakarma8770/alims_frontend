@@ -1,0 +1,95 @@
+<div class="row">
+    <div class="col-12">
+        <!-- Loading State -->
+        <div *ngIf="loading()" class="text-center my-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+
+        <!-- Error State -->
+        <div *ngIf="error()" class="alert alert-danger">
+            Failed to load Payment Entry details.
+        </div>
+
+        <!-- Content -->
+        <div *ngIf="entryData(); let entry">
+            <!-- Header -->
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap">
+                        <div>
+                            <h4 class="mb-1">Payment Entry: {{ entry.name }}</h4>
+                            <div class="d-flex gap-2 align-items-center">
+                                <span class="badge" [ngClass]="{
+                        'bg-light-success text-success': entry.status === 'Submitted',
+                        'bg-light-warning text-warning': entry.status === 'Draft',
+                        'bg-light-danger text-danger': entry.status === 'Cancelled'
+                    }">
+                                    {{ entry.status }}
+                                </span>
+                                <span class="text-muted">{{ entry.posting_date }}</span>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-2 mt-md-0">
+                            <button class="btn btn-outline-secondary" [routerLink]="['/payment-entries']">
+                                Back to List
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Details & References -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-2">Party</h6>
+                            <p class="fw-bold mb-1">{{ entry.party_name }} ({{ entry.party_type }})</p>
+                            <p class="text-muted mb-0">Mode: {{ entry.mode_of_payment }}</p>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <h6 class="text-muted mb-2">Payment Type</h6>
+                            <p class="fw-bold mb-1">{{ entry.payment_type }}</p>
+                            <p class="text-muted mb-0" *ngIf="entry.reference_no">Ref No: {{ entry.reference_no }}</p>
+                            <p class="text-muted mb-0" *ngIf="entry.reference_date">Ref Date: {{ entry.reference_date }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4 bg-light p-3 rounded mx-0">
+                        <div class="col-12 text-center">
+                            <h6 class="text-muted mb-1">Paid Amount</h6>
+                            <h3 class="text-primary mb-0">{{ entry.paid_amount | currency:'INR' }}</h3>
+                        </div>
+                    </div>
+
+                    <h5 class="mb-3" *ngIf="entry.references && entry.references.length > 0">References</h5>
+                    <div class="table-responsive" *ngIf="entry.references && entry.references.length > 0">
+                        <table class="table table-bordered">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Reference Type</th>
+                                    <th>Reference Name</th>
+                                    <th class="text-end">Total Amount</th>
+                                    <th class="text-end">Outstanding</th>
+                                    <th class="text-end">Allocated</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let ref of entry.references">
+                                    <td>{{ ref.reference_doctype }}</td>
+                                    <td>{{ ref.reference_name }}</td>
+                                    <td class="text-end">{{ ref.total_amount | currency:'INR' }}</td>
+                                    <td class="text-end">{{ ref.outstanding_amount | currency:'INR' }}</td>
+                                    <td class="text-end">{{ ref.allocated_amount | currency:'INR' }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

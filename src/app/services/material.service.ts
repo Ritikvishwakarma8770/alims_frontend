@@ -10,7 +10,7 @@ import { environment } from '../../environments/environment';
 export class MaterialService {
 
   // Base URL from environment configuration
-  private baseUrl = environment.apiUrl; 
+  private baseUrl = environment.apiUrl;
 
   constructor(private http: HttpClient) { }
 
@@ -80,26 +80,26 @@ export class MaterialService {
    */
   getMaterialRequests(filters?: any, limitStart: number = 0, limitPageLength: number = 20, orderBy: string = 'creation desc'): Observable<any> {
     const fields = JSON.stringify([
-      "name", 
-      "transaction_date", 
-      "material_request_type", 
-      "schedule_date", 
-      "company", 
-      "owner", 
+      "name",
+      "transaction_date",
+      "material_request_type",
+      "schedule_date",
+      "company",
+      "owner",
       "status",
       "workflow_state",
       "custom_district",
       "items"
     ]);
-    
+
     // Build URL with pagination - use high limit to get all records
     let url = `${this.baseUrl}/api/resource/Material Request?fields=${fields}&limit_start=${limitStart}&limit_page_length=${limitPageLength}&order_by=${encodeURIComponent(orderBy)}`;
-    
+
     if (filters) {
       const filterStr = JSON.stringify(filters);
       url += `&filters=${filterStr}`;
     }
-    
+
     return this.http.get(url, { withCredentials: true });
   }
 
@@ -117,7 +117,7 @@ export class MaterialService {
       { withCredentials: true }
     );
   }
-  
+
   /**
    * Get a single Material Request by ID
    */
@@ -127,7 +127,7 @@ export class MaterialService {
       { withCredentials: true }
     );
   }
-  
+
   /**
    * Submit a material request (changes docstatus from 0 to 1)
    * This sets the status to "Pending" or "Submitted" depending on ERPNext configuration
@@ -147,8 +147,8 @@ export class MaterialService {
   approveMaterialRequest(requestId: string, data?: any): Observable<any> {
     // Using ERPNext v2 API to submit the document
     return this.http.post(
-      `${this.baseUrl}/api/v2/document/Material Request/${requestId}/method/submit`, 
-      data || {}, 
+      `${this.baseUrl}/api/v2/document/Material Request/${requestId}/method/submit`,
+      data || {},
       { withCredentials: true }
     );
   }
@@ -163,12 +163,12 @@ export class MaterialService {
     // If you need to store rejection reason, you might need to update the document first
     const payload = reason ? { reason: reason } : {};
     return this.http.post(
-      `${this.baseUrl}/api/v2/document/Material Request/${requestId}/method/cancel`, 
-      payload, 
+      `${this.baseUrl}/api/v2/document/Material Request/${requestId}/method/cancel`,
+      payload,
       { withCredentials: true }
     );
   }
-  
+
   /**
    * Apply workflow action to Material Request using ERPNext workflow API
    * @param requestId - Material Request ID
@@ -180,7 +180,7 @@ export class MaterialService {
       doctype: 'Material Request',
       name: requestId
     });
-    
+
     return this.http.post(
       `${this.baseUrl}/api/method/frappe.model.workflow.apply_workflow`,
       {
